@@ -5,60 +5,63 @@ class GildedRose(object):
     def __init__(self, items):
         self.items = items
 
-    # def get_item_parameters(self, item):
-    #     edge_cases = ["Aged Brie", "Backstage passes to a TAFKAL80ETC concert", "Conjured Mana Cake", "Sulfuras, Hand of Ragnaros"]
-    #     if item.name not in edge_cases:
-    #       return 
-    #     if "Aged Brie":
-    #         return ('positive', 1)
-    #     elif "Backstage passes to a TAFKAL80ETC concert":
-    #         if item.sell_in < 11:
+    def update_sulfuras_quality(self, item: Item):
+        item.quality = 80
 
-    #         if item.sell_in < 6:
-    #         return 
-    #     elif "Conjured Mana Cake":
-    #         return None
-    #     elif "Sulfuras, Hand of Ragnaros":
-    #         return None
+    def update_backstage_pass_quality(self, item: Item):
+        if item.sell_in > 10:
+            item.quality = item.quality + 1
+        elif item.sell_in > 5:
+            item.quality = item.quality + 2
+        elif item.sell_in > 0:
+            item.quality = item.quality + 3
+        else:
+            item.quality = 0
+
+    def update_aged_brie_quality(self, item: Item):
+        if item.sell_in > 0:
+            item.quality = item.quality + 1
+        else:
+            item.quality = item.quality + 2
+
+    def update_mana_cake_quality(self, item: Item):
+        if item.sell_in > 0:
+            item.quality = item.quality - 2
+        else:
+            item.quality = item.quality - 4
+
+    def update_default_quality(self, item: Item):
+        if item.sell_in > 0:
+            item.quality = item.quality - 1
+        else:
+            item.quality = item.quality - 2
+
+    def update_sell_in(self, item: Item):
+        if item.name != "Sulfuras, Hand of Ragnaros":
+            item.sell_in = item.sell_in - 1
 
 
     def update_quality(self):
         for item in self.items:
-            if item.name != "Aged Brie" and item.name != "Backstage passes to a TAFKAL80ETC concert":
-                if item.quality > 0:
-                    if item.name == "Conjured Mana Cake":
-                        item.quality = item.quality - 2
-                        item.quality = item.quality if item.quality >= 0 else 0
-                    elif item.name != "Sulfuras, Hand of Ragnaros":
-                        item.quality = item.quality - 1
-            elif item.quality < 50:
-                item.quality = item.quality + 1
-                if item.name == "Backstage passes to a TAFKAL80ETC concert":
-                    if item.sell_in < 11:
-                        if item.quality < 50:
-                            item.quality = item.quality + 1
-                    
-                    if item.sell_in < 6:
-                        if item.quality < 50:
-                            item.quality = item.quality + 1
-        
-            if item.name != "Sulfuras, Hand of Ragnaros":
-                item.sell_in = item.sell_in - 1
+            self.update_sell_in(item)
+
+            if item.name == "Aged Brie":
+                self.update_aged_brie_quality(item)
+            elif item.name == "Backstage passes to a TAFKAL80ETC concert":
+                self.update_backstage_pass_quality(item)
+            elif item.name == "Conjured Mana Cake":
+                self.update_mana_cake_quality(item)
+            else:
+                self.update_default_quality(item)
+
+            if item.quality < 0:
+                item.quality = 0
             
-            if item.sell_in < 0:
-                if item.name != "Aged Brie":
-                    if item.name != "Backstage passes to a TAFKAL80ETC concert":
-                        if item.quality > 0:
-                            if item.name == "Conjured Mana Cake":
-                                item.quality = item.quality - 2
-                                item.quality = item.quality if item.quality >= 0 else 0
-                            elif item.name != "Sulfuras, Hand of Ragnaros":
-                                item.quality = item.quality - 1
-                    else:
-                        item.quality = item.quality - item.quality
-                else:
-                    if item.quality < 50:
-                        item.quality = item.quality + 1
+            if item.quality > 50:
+                item.quality = 50
+
+            if item.name == "Sulfuras, Hand of Ragnaros":
+                self.update_sulfuras_quality(item)
 
 # DO NOT EDIT
 class Item:

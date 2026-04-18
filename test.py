@@ -24,6 +24,22 @@ class TestGildedRose(unittest.TestCase):
         GildedRose(items).update_quality()
         self.assertEqual(items[0].quality,18)
 
+    def test_sell_in_goes_below_zero(self):
+        items = [
+          Item(name="+5 Dexterity Vest", sell_in=0, quality=20)
+        ]
+        self.assertEqual(items[0].sell_in,0)
+        GildedRose(items).update_quality()
+        self.assertEqual(items[0].sell_in,-1)
+
+    def test_sell_in_sulfuras_is_static(self):
+        items = [
+          Item(name="Sulfuras, Hand of Ragnaros", sell_in=0, quality=80),
+        ]
+        self.assertEqual(items[0].sell_in,0)
+        GildedRose(items).update_quality()
+        self.assertEqual(items[0].sell_in,0)
+
     def test_quality_is_never_negative(self):
         items = [
           Item(name="+5 Dexterity Vest", sell_in=10, quality=0)
